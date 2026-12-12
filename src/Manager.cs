@@ -7,6 +7,7 @@ namespace TelegramManager;
 public sealed class Manager : IDisposable {
     public readonly string Root;
     readonly FileStream writerLock;
+    readonly WeChatMultiOpen weChatMultiOpen = new();
     public Settings Config {get;}
     string ConfigFile => Path.Combine(Root,"settings.json");
     public Manager(string root) {
@@ -19,7 +20,10 @@ public sealed class Manager : IDisposable {
                 throw new InvalidDataException("分组 ID 无效或重复");
         } catch { writerLock.Dispose(); throw; }
     }
-    public void Dispose()=>writerLock.Dispose();
+    public void Dispose(){
+        weChatMultiOpen.Dispose();
+        writerLock.Dispose();
+    }
     public void Save(){
         string temp=ConfigFile+".tmp";
         File.WriteAllText(temp,JsonSerializer.Serialize(Config,new JsonSerializerOptions{WriteIndented=true}));
@@ -38,6 +42,14 @@ public sealed class Manager : IDisposable {
         catch { (Config.Client, Config.ManagedClient, Config.PreviousManagedClient) = previous; throw; }
     }
 
+    public void BindWeChatClient(string path)
+    {
+        var previous = Config.WeChatClient;
+        Config.WeChatClient = path;
+        try { Save(); }
+        catch { Config.WeChatClient = previous; throw; }
+    }
+
     public Group[] RunningGroups()
     {
         var running = new List<Group>();
@@ -53,17 +65,48 @@ public sealed class Manager : IDisposable {
     public static void VerifyClient(string path){
         if(!File.Exists(path)||!string.Equals(Path.GetFileName(path),"Telegram.exe",StringComparison.OrdinalIgnoreCase))
             throw new InvalidDataException("请选择官方 Telegram.exe");
-        VerifySignature(path, microsoft: false);
+        VerifySignature(path, microsoft: false, allowedPublishers: ["Telegram FZ-LLC", "Telegram Messenger Inc."]);
     }
 
-    internal static void VerifySignature(string path, bool microsoft)
+    public static void VerifyWeChatClient(string path)
+    {
+        if (!File.Exists(path)) throw new InvalidDataException("微信客户端不存在");
+        var name = Path.GetFileName(path);
+        if (!name.Equals("WeChat.exe", StringComparison.OrdinalIgnoreCase) &&
+            !name.Equals("Weixin.exe", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException("请选择官方 WeChat.exe 或 Weixin.exe");
+        VerifySignature(path, microsoft: false, allowedPublishers:
+        [
+            "Tencent Technology (Shenzhen) Company Limited",
+            "Tencent Technology (Shenzhen) Company Ltd.",
+            "Tencent",
+        ], publisherContains: ["Tencent", "腾讯"]);
+    }
+
+    internal static void VerifySignature(string path, bool microsoft, string[]? allowedPublishers = null, string[]? publisherContains = null)
     {
         var info=new ProcessStartInfo(Path.Combine(Environment.SystemDirectory,"WindowsPowerShell","v1.0","powershell.exe")){
             UseShellExecute=false,CreateNoWindow=true,RedirectStandardOutput=true};
         info.Environment["TM_VERIFY_FILE"]=Path.GetFullPath(path);
         info.Environment["TM_VERIFY_PUBLISHER"] = microsoft ? "Microsoft Corporation" : "";
         info.Environment["PSModulePath"]=Path.Combine(Environment.SystemDirectory,"WindowsPowerShell","v1.0","Modules");
-        const string check = "$ProgressPreference='SilentlyContinue'; $s=Get-AuthenticodeSignature -LiteralPath $env:TM_VERIFY_FILE; if($null -eq $s.SignerCertificate){exit 1}; $publisher=$s.SignerCertificate.GetNameInfo([System.Security.Cryptography.X509Certificates.X509NameType]::SimpleName,$false); Write-Output ($s.Status.ToString() + ' ' + $publisher); if($s.Status -eq 'Valid' -and ((!$env:TM_VERIFY_PUBLISHER -and $publisher -in @('Telegram FZ-LLC','Telegram Messenger Inc.')) -or ($env:TM_VERIFY_PUBLISHER -and $publisher -eq $env:TM_VERIFY_PUBLISHER))){exit 0}; exit 1";
+        string check;
+        if (microsoft)
+        {
+            check = "$ProgressPreference='SilentlyContinue'; $s=Get-AuthenticodeSignature -LiteralPath $env:TM_VERIFY_FILE; if($null -eq $s.SignerCertificate){exit 1}; $publisher=$s.SignerCertificate.GetNameInfo([System.Security.Cryptography.X509Certificates.X509NameType]::SimpleName,$false); Write-Output ($s.Status.ToString() + ' ' + $publisher); if($s.Status -eq 'Valid' -and $publisher -eq $env:TM_VERIFY_PUBLISHER){exit 0}; exit 1";
+        }
+        else if (allowedPublishers != null)
+        {
+            var allowed = string.Join(",", allowedPublishers.Select(p => "'" + p.Replace("'", "''") + "'"));
+            var contains = publisherContains == null || publisherContains.Length == 0
+                ? "$false"
+                : "(" + string.Join(" -or ", publisherContains.Select(p => "$publisher -like '*" + p.Replace("'", "''") + "*'")) + ")";
+            check = "$ProgressPreference='SilentlyContinue'; $s=Get-AuthenticodeSignature -LiteralPath $env:TM_VERIFY_FILE; if($null -eq $s.SignerCertificate){exit 1}; $publisher=$s.SignerCertificate.GetNameInfo([System.Security.Cryptography.X509Certificates.X509NameType]::SimpleName,$false); Write-Output ($s.Status.ToString() + ' ' + $publisher); if($s.Status -eq 'Valid' -and ($publisher -in @(" + allowed + ") -or " + contains + ")){exit 0}; exit 1";
+        }
+        else
+        {
+            check = "$ProgressPreference='SilentlyContinue'; $s=Get-AuthenticodeSignature -LiteralPath $env:TM_VERIFY_FILE; if($null -eq $s.SignerCertificate){exit 1}; $publisher=$s.SignerCertificate.GetNameInfo([System.Security.Cryptography.X509Certificates.X509NameType]::SimpleName,$false); Write-Output ($s.Status.ToString() + ' ' + $publisher); if($s.Status -eq 'Valid' -and $publisher -in @('Telegram FZ-LLC','Telegram Messenger Inc.')){exit 0}; exit 1";
+        }
         foreach(var arg in new[]{"-NoProfile","-NonInteractive","-EncodedCommand",Convert.ToBase64String(System.Text.Encoding.Unicode.GetBytes(check))})
             info.ArgumentList.Add(arg);
         using var verifier=Process.Start(info)!;
@@ -82,7 +125,8 @@ public sealed class Manager : IDisposable {
         try {p=Process.GetProcessById(id.Pid);} catch(ArgumentException){return null;}
         try{
             if(p.StartTime.ToUniversalTime().Ticks==id.Started && string.Equals(p.MainModule?.FileName,id.Exe,StringComparison.OrdinalIgnoreCase)&&!p.HasExited){
-                if(!LaunchIdentity.Matches(p,DirectoryFor(g)))throw new IOException("启动参数与分组不匹配，已暂停此分组操作");
+                if(g.Platform == AppPlatform.Telegram && !LaunchIdentity.Matches(p,DirectoryFor(g)))
+                    throw new IOException("启动参数与分组不匹配，已暂停此分组操作");
                 return p;
             }
         } catch(InvalidOperationException){} catch {p.Dispose();throw;}
@@ -91,17 +135,42 @@ public sealed class Manager : IDisposable {
     public void Launch(Group g){
         using var existing=Find(g);
         if(existing!=null)return;
+        if (g.Platform == AppPlatform.WeChat) { LaunchWeChat(g); return; }
         if(string.IsNullOrWhiteSpace(Config.Client))throw new IOException("未找到官方客户端，请先一键下载 Telegram");
         using var clientLock=File.Open(Config.Client,FileMode.Open,FileAccess.Read,FileShare.Read);
         VerifyClient(Config.Client);
         var dir=DirectoryFor(g);
         Directory.CreateDirectory(dir);
-        foreach(var path in new[]{Root,Path.GetDirectoryName(dir)!,dir})
-            if(File.GetAttributes(path).HasFlag(FileAttributes.ReparsePoint))throw new IOException("数据目录不能是重解析点");
+        // Only the Telegram -workdir itself must not be a reparse point. Root may be a
+        // junction (e.g. redirected to another drive) and that is fine.
+        if (File.GetAttributes(dir).HasFlag(FileAttributes.ReparsePoint))
+            throw new IOException("数据目录不能是重解析点");
         var info=new ProcessStartInfo(Config.Client){UseShellExecute=false,WorkingDirectory=dir};
         foreach(var arg in new[]{"-many","-noupdate","-workdir",dir})info.ArgumentList.Add(arg);
         using var p=Process.Start(info)??throw new IOException("进程未启动");
         g.Instance=new(p.Id,p.StartTime.ToUniversalTime().Ticks,Path.GetFullPath(Config.Client));
+        Save();
+    }
+
+    void LaunchWeChat(Group g)
+    {
+        if (string.IsNullOrWhiteSpace(Config.WeChatClient))
+            throw new IOException("未找到微信客户端，请在高级设置中选择 WeChat.exe 或 Weixin.exe");
+        using var clientLock = File.Open(Config.WeChatClient, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+        VerifyWeChatClient(Config.WeChatClient);
+        // WeChat multi-open uses the official install directory and mutex ACL; profile
+        // folders are only for manager bookkeeping and are not passed as -workdir.
+        Directory.CreateDirectory(DirectoryFor(g));
+
+        weChatMultiOpen.EnsureEnabled();
+        var workDir = Path.GetDirectoryName(Config.WeChatClient)!;
+        var info = new ProcessStartInfo(Config.WeChatClient)
+        {
+            UseShellExecute = false,
+            WorkingDirectory = workDir
+        };
+        using var p = Process.Start(info) ?? throw new IOException("微信进程未启动");
+        g.Instance = new(p.Id, p.StartTime.ToUniversalTime().Ticks, Path.GetFullPath(Config.WeChatClient));
         Save();
     }
     [DllImport("user32.dll")] static extern bool ShowWindowAsync(IntPtr hwnd,int cmd);
@@ -123,8 +192,3 @@ public sealed class Manager : IDisposable {
         g.Instance=null;Save();
     }
 }
-
-
-
-
-

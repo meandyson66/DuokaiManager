@@ -5,10 +5,11 @@ public sealed class MainViewModel : INotifyPropertyChanged {
     public Manager Service {get;}
     public ObservableCollection<Group> Groups {get;}
     public int Count=>Groups.Count;
-    public long Capacity=>3L*Count;
     public int Running {get;private set;}
     public string Client {get;private set;} = "正在检测官方 Telegram 客户端…";
+    public string WeChat {get;private set;} = "正在检测微信客户端…";
     public void ClientStatus(string status){Client=status;Changed();}
+    public void WeChatStatus(string status){WeChat=status;Changed();}
     public string Message {get;private set;}="就绪";
     public MainViewModel(Manager service){Service=service;Groups=new(service.Config.Groups);Refresh();}
     public void Report(string message){Message=message;Changed();}
@@ -31,4 +32,3 @@ public sealed class MainViewModel : INotifyPropertyChanged {
     void Changed()=>PropertyChanged?.Invoke(this,new(null));
     public event PropertyChangedEventHandler? PropertyChanged;
 }
-

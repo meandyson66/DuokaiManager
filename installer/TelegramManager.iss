@@ -1,8 +1,8 @@
 [Setup]
 AppId=TelegramManager.Desktop
-AppName=TelegramManager
-AppVersion=1.1.0
-AppVerName=TelegramManager 1.1.0
+AppName=多开管理器
+AppVersion=1.2.0
+AppVerName=多开管理器 1.2.0
 DefaultDirName={localappdata}\Programs\TelegramManager
 DisableDirPage=yes
 DisableProgramGroupPage=yes
@@ -12,16 +12,17 @@ ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
 WizardStyle=modern
 OutputDir=..\dist\installer
-OutputBaseFilename=TelegramManager-Setup-1.1.0-x64
+OutputBaseFilename=多开管理器-Setup-1.2.0-x64
 SetupIconFile=..\src\Assets\TelegramManager.ico
 UninstallDisplayIcon={app}\TelegramManager.exe
 Compression=lzma2/fast
 SolidCompression=yes
 CloseApplications=no
 RestartApplications=no
+SetupMutex=DuoKaiManagerSetup
 
 [Languages]
-Name: "zhcn"; MessagesFile: "compiler:Languages\ChineseSimplified.isl"
+Name: "zhcn"; MessagesFile: "Languages\ChineseSimplified.isl"
 
 [Tasks]
 Name: "desktopicon"; Description: "创建桌面快捷方式"; Flags: checkedonce
@@ -30,8 +31,8 @@ Name: "desktopicon"; Description: "创建桌面快捷方式"; Flags: checkedonce
 Source: "..\dist\publish\TelegramManager.exe"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
-Name: "{userprograms}\TelegramManager"; Filename: "{app}\TelegramManager.exe"
-Name: "{userdesktop}\TelegramManager"; Filename: "{app}\TelegramManager.exe"; Tasks: desktopicon
+Name: "{userprograms}\多开管理器"; Filename: "{app}\TelegramManager.exe"
+Name: "{userdesktop}\多开管理器"; Filename: "{app}\TelegramManager.exe"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\TelegramManager.exe"; Description: "启动 TelegramManager"; Flags: postinstall nowait skipifsilent
+Filename: "{app}\TelegramManager.exe"; Description: "启动多开管理器"; Flags: postinstall nowait skipifsilent
