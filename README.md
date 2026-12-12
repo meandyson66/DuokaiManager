@@ -4,7 +4,8 @@ Windows 10/11 x64 **Telegram Desktop + 微信** 多账号管理器。
 
 一个界面同时管理 **TG** 与 **WX** 分组：批量启动、定位窗口、正常关闭，重启后仍可识别运行中的实例。
 
-![管理器运行截图](<img width="717" height="458" alt="屏幕截图 2026-12-13 001454" src="https://github.com/user-attachments/assets/8f4761cb-e585-4884-9445-612efbc157e5" />)
+![管理器运行截图]<img width="717" height="458" alt="屏幕截图 2026-12-13 001454" src="https://github.com/user-attachments/assets/9967deae-f0ae-480c-be99-eafca1dd69c1" />
+
 
 ## 支持平台
 
