@@ -12,8 +12,8 @@ Windows 10/11 x64 中文多账号管理器（原 TelegramManager）。支持 **T
 
 从 [GitHub Releases](https://github.com/meandyson66/TelegramManager/releases/latest) 下载：
 
-- **安装包** `多开管理器-Setup-1.2.0-x64.exe`
-- **便携包** `多开管理器-1.2.0-Portable-x64.exe`（免安装，直接运行）
+- **安装包** `DuoKai-Setup-1.2.0-x64.exe`
+- **便携包** `DuoKai-1.2.0-Portable-x64.exe`（免安装，直接运行）
 
 安装包与便携包均已内嵌多开图标。管理器会自动检测已安装的官方 Telegram Desktop 与微信。若未找到 Telegram，点击「一键下载 Telegram」；微信请先安装官方客户端，或在「高级设置」中手动选择。Windows x64 安装包包含 .NET 运行时，尚未签名。
 
