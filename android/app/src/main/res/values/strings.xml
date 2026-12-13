@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">多开管理器</string>
+    <string name="app_subtitle">微信系统双开助手</string>
+    <string name="device_admin_description">用于创建工作资料分身空间，在系统隔离环境中运行官方微信。</string>
+</resources>

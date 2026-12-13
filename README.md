@@ -1,58 +1,76 @@
-# 多开管理器  支持无限多开，取决于你的电脑配置
+# 多开管理器
 
-Windows 10/11 x64 **Telegram Desktop + 微信** 多账号管理器。
+跨平台多账号工具：**Windows** 管理 Telegram Desktop + 微信多开，**Android** 提供微信系统双开（低封号路线）。
 
-一个界面同时管理 **TG** 与 **WX** 分组：批量启动、定位窗口、正常关闭，重启后仍可识别运行中的实例。
+一个入口下载电脑版与手机版。
 
-<img width="717" height="458" alt="屏幕截图 2026-12-13 001454" src="https://github.com/user-attachments/assets/9967deae-f0ae-480c-be99-eafca1dd69c1" />
+<img width="717" height="458" alt="多开管理器" src="https://github.com/user-attachments/assets/9967deae-f0ae-480c-be99-eafca1dd69c1" />
 
+## 下载（推荐）
 
-## 支持平台
+👉 **[Releases 最新版](https://github.com/meandyson66/TelegramManager/releases/latest)**
 
-| 平台 | 客户端 | 多开方式 |
+| 平台 | 文件 | 说明 |
 | --- | --- | --- |
-| **Telegram** | 官方 `Telegram.exe`（可自动下载） | `-many -workdir` 独立工作目录 |
-| **微信** | 官方 `WeChat.exe` / `Weixin.exe`（3.x / 4.x） | 单实例互斥体 ACL，不修改安装文件 |
+| **Windows** | `DuoKai-Setup-*-x64.exe` | 安装包（含 .NET 运行时） |
+| **Windows** | `DuoKai-*-Portable-x64.exe` | 便携版，免安装 |
+| **Android** | `DuoKai-*-debug.apk` | 可直接安装的安卓包 |
 
-## 功能亮点
+## 功能一览
 
-- **微信多开**：自动检测本机微信 / Weixin，添加分组时选择「微信」即可启动多实例；登录仍在官方客户端内完成
-- **Telegram 多开**：共用已验证签名的官方客户端，每组独立数据目录
-- **统一操作**：全部启动 / 全部关闭、单实例定位窗口、高级设置分别绑定 TG / 微信路径
-- **列表标识**：TG 蓝色徽章、WX 绿色徽章，状态实时刷新
+### Windows（本仓库 `src/`）
 
-## 安装
+- **Telegram**：官方客户端 + `-many -workdir` 独立目录，可批量启动/关闭/定位窗口
+- **微信 / Weixin**：官方客户端多开（互斥体 ACL，不改安装文件）
+- 分组列表区分 TG（蓝）/ WX（绿）
 
-从 [GitHub Releases](https://github.com/meandyson66/TelegramManager/releases/latest) 下载：
+### Android（本仓库 `android/`）
 
-- **安装包** `DuoKai-Setup-1.2.0-x64.exe`
-- **便携包** `DuoKai-1.2.0-Portable-x64.exe`（免安装，直接运行）
+- 系统 **工作资料** 分身 + 厂商双开引导（小米/华为/OPPO/vivo/三星等）
+- 跑 **官方微信**，可商店更新；相对虚拟引擎分身更稳、封号风险更低
+- 通常为「主微信 + 1 个分身」
 
-安装包与便携包均已内嵌多开图标，含 .NET 运行时，尚未签名。
+安卓单独仓库仍保留备份：[DuoKai-Android](https://github.com/meandyson66/DuoKai-Android)（请以本仓库 Releases 为准下载）。
 
-管理器会自动检测已安装的 Telegram Desktop 与微信。若未找到 Telegram，可点「一键下载 Telegram」；微信请先安装官方客户端，或在「高级设置」中手动选择 `WeChat.exe` / `Weixin.exe`。
+## Windows 用法摘要
 
-## 微信多开用法
+1. 安装或运行便携版  
+2. 自动检测 Telegram / 微信；必要时高级设置里手动选择  
+3. 「添加账号」选平台 → 启动  
+4. 微信多开前请先完全退出已打开的微信（含托盘），并保持管理器运行  
 
-1. 完全退出已打开的微信（含托盘）
-2. 打开多开管理器，确认已识别微信客户端
-3. 「添加账号」→ 平台选 **微信** → 保存
-4. 点击「启动」；可继续添加多个微信分组实现多开
-5. **保持管理器运行**（互斥体由管理器进程持有）
+配置目录：`%LOCALAPPDATA%\TelegramManager`
 
-原理：启动前预创建 `_WeChat_App_Instance_Identity_Mutex_Name` / `XWeChat_App_Instance_Identity_Mutex_Name`，并设置拒绝 Everyone 访问的 ACL。不修改微信安装文件。微信账号数据仍写入官方默认目录（如文档下的 WeChat Files）。
+## Android 用法摘要
 
-## 本地数据
+1. 安装 APK  
+2. 创建分身空间（工作资料），或按页面引导打开厂商「应用分身 / 双开」  
+3. 在分身中使用官方微信登录第二账号  
 
-配置和分组目录位于 `%LOCALAPPDATA%\TelegramManager`。移除分组和卸载管理器均保留原始账号目录。Telegram 官方客户端下载到独立的 `client` 目录。更新 Telegram 前会提示确认并正常退出运行中的受管 Telegram 实例。
+详情见 [android/README.md](android/README.md)。
 
 ## 构建
 
-在 Windows 上安装 .NET 8 SDK 与 [Inno Setup 6](https://jrsoftware.org/isinfo.php)，从仓库根目录运行：
+### Windows
+
+需 .NET 8 SDK 与 Inno Setup 6：
 
 ```powershell
 dotnet publish src -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o dist/publish
 & "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe" installer/TelegramManager.iss
 ```
 
-安装包输出到 `dist/installer`，便携版可直接使用 `dist/publish/TelegramManager.exe`。
+### Android
+
+需 JDK 17 与 Android SDK，在 `android/` 目录：
+
+```powershell
+cd android
+.\gradlew.bat assembleDebug
+```
+
+## 说明
+
+- 安装包 / APK 尚未签名  
+- 请使用官方客户端，勿改包；无法承诺永不封号  
+- Windows 微信多开能力取决于本机配置；Android 系统双开通常为双开而非无限多开  

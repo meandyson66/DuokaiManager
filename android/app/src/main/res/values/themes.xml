@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.DuoKai" parent="Theme.MaterialComponents.Light.NoActionBar">
+        <item name="colorPrimary">#196BA7</item>
+        <item name="colorPrimaryVariant">#145484</item>
+        <item name="colorSecondary">#07C160</item>
+        <item name="android:statusBarColor">#196BA7</item>
+        <item name="android:navigationBarColor">#F1F6FC</item>
+        <item name="android:windowBackground">#F1F6FC</item>
+    </style>
+</resources>

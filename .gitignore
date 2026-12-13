@@ -10,3 +10,12 @@ artifacts/
 dist/
 docs/P1-test-log.txt
 P1_COMPLETION_REPORT.md
+
+# Android
+android/.gradle/
+android/**/build/
+android/local.properties
+android/.idea/
+android/*.apk
+android/dist/
+android/.kotlin/
