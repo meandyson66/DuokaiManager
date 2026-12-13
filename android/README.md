@@ -1,6 +1,6 @@
 # 安卓版 · 微信系统双开
 
-源码位于本目录。安装包请到主仓库 [Releases](https://github.com/meandyson66/TelegramManager/releases/latest) 下载 `DuoKai-*-debug.apk`。
+源码位于本目录。安装包请到主仓库 [Releases](https://github.com/meandyson66/DuokaiManager/releases/latest) 下载 `DuoKai-*-debug.apk`。
 
 ## 路线
 

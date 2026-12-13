@@ -8,7 +8,7 @@
 
 ## 下载（推荐）
 
-👉 **[Releases 最新版](https://github.com/meandyson66/TelegramManager/releases/latest)**
+👉 **[Releases 最新版](https://github.com/meandyson66/DuokaiManager/releases/latest)**
 
 | 平台 | 文件 | 说明 |
 | --- | --- | --- |
